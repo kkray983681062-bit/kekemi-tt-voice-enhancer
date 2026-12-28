@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include "controller.h"
+#include "sdk_audio.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +18,7 @@ typedef struct {
     uintptr_t set_audio_config;
     EngineABI abi;
     wchar_t engine_path[MAX_PATH];
+    TTChannelLayout verified_channels;
 } Target;
 
 typedef struct {
@@ -53,10 +55,10 @@ const char *tt_code_name(TTCode code) {
     }
 }
 
-static TTResult find_target(TTEdition edition, Target *target) {
+static TTResult find_selected(TTEdition edition, const TTInstance *selected, Target *target) {
     TTTarget found;
     DWORD error = 0;
-    TTTargetCode code = tt_find_target(edition, &found, &error);
+    TTTargetCode code = tt_resolve_instance(edition, selected, &found, &error);
     if (code == TT_TARGET_NOT_RUNNING) return result_of(TT_NO_TARGET, error);
     if (code == TT_TARGET_NO_ENGINE) return result_of(TT_NO_ENGINE, error);
     if (code == TT_TARGET_MULTIPLE) return result_of(TT_MULTIPLE_TARGETS, error);
@@ -316,11 +318,15 @@ static TTCode remote_get(const Target *target, RemoteCall *remote, AudioConfig *
     return TT_OK;
 }
 
-static TTResult perform(TTEdition edition, BOOL set, int bitrate) {
+static TTResult find_target(TTEdition edition, Target *target) {
+    return find_selected(edition, NULL, target);
+}
+
+static TTResult perform(TTEdition edition, const TTInstance *selected, BOOL set, int bitrate) {
     if (set && (bitrate < TT_MIN_KBPS || bitrate > TT_MAX_KBPS))
         return result_of(TT_OUT_OF_RANGE, 0);
     Target target;
-    TTResult result = find_target(edition, &target);
+    TTResult result = selected ? find_selected(edition, selected, &target) : find_target(edition, &target);
     if (result.code != TT_OK) return result;
     if (!resolve_exports(&target)) {
         result.code = TT_ENGINE_UNSUPPORTED;
@@ -354,23 +360,21 @@ static TTResult perform(TTEdition edition, BOOL set, int bitrate) {
     return result;
 }
 
-TTResult tt_read_config_for(TTEdition edition) { return perform(edition, FALSE, 0); }
-TTResult tt_apply_bitrate_for(TTEdition edition, int bitrate) { return perform(edition, TRUE, bitrate); }
+TTResult tt_read_instance(TTEdition edition, const TTInstance *selected) {
+    return perform(edition, selected, FALSE, 0);
+}
+TTResult tt_apply_instance_bitrate(TTEdition edition, const TTInstance *selected, int bitrate) {
+    return perform(edition, selected, TRUE, bitrate);
+}
+TTResult tt_read_config_for(TTEdition edition) { return tt_read_instance(edition, NULL); }
+TTResult tt_apply_bitrate_for(TTEdition edition, int bitrate) { return tt_apply_instance_bitrate(edition, NULL, bitrate); }
 TTResult tt_read_config(void) { return tt_read_config_for(TT_EDITION_GAME); }
 TTResult tt_apply_bitrate(int bitrate) { return tt_apply_bitrate_for(TT_EDITION_GAME, bitrate); }
 
-/* These scalar layouts are restricted to fully fingerprinted game/entertainment DLLs.
-   They describe capture and encoder settings, never PCM or conversation data. */
+/* Capture and encoder settings only, never audio samples. */
 typedef struct {
     int mode, engine_mode, capture_channels, pending_channels, encoder_channels;
 } TTChannelSnapshot;
-
-typedef struct {
-    unsigned char sha256[32];
-    DWORD image_size;
-    uintptr_t capture_rva, mode_write_rva, encoder_write_rva, audio_root;
-    uintptr_t device_vtable, engine_vtable, encoder_vtable, sessions_offset;
-} TTChannelLayout;
 
 static const TTChannelLayout channel_layouts[] = {
     {{0x7a,0xb8,0x98,0x26,0xd7,0x4a,0xcd,0x0f,0xc7,0x07,0x44,0xee,0x90,0xd7,0x1e,0x61,
@@ -378,18 +382,21 @@ static const TTChannelLayout channel_layouts[] = {
      0x2289000,0xb97b10,0xbead0f,0xc5d47e,0x20a4380,0x1947f60,0x1960750,0x1956760,0x226f08},
     {{0x08,0x7e,0x1a,0x9e,0xd2,0x95,0x49,0x23,0x4a,0xe8,0xe5,0xf7,0x87,0x17,0x49,0x3e,
       0x1f,0x29,0xef,0x2e,0x7a,0xf3,0x9a,0x15,0xa4,0x51,0xa4,0x18,0xb1,0xbc,0x02,0x03},
-     0x336f000,0xc42920,0xc9c01f,0xd23bae,0x2115d80,0x1bbae10,0x1bd6260,0x1bcc300,0x2284e0}
+     0x336f000,0xc42920,0xc9c01f,0xd23bae,0x2115d80,0x1bbae10,0x1bd6260,0x1bcc300,0x2284e0},
+    /* TTVoice 1.24.2+1, ZEGO 3.25.0.53043 x64. */
+    {{0x25,0x39,0x87,0x3f,0x17,0x02,0x7f,0xfe,0xd3,0x75,0xc0,0x48,0x0b,0xd3,0x5f,0x81,
+      0xf2,0x34,0x33,0xad,0x2b,0xd3,0x71,0xb6,0x03,0xd7,0x76,0x6f,0x7d,0x12,0x66,0xc1},
+     0x228e000,0xb99cd0,0xbecfff,0xc5f88e,0x20a9380,0x194c420,0x1964f50,0x195ad50,0x227bb0}
 };
 
 static const TTChannelLayout *stereo_layout(const Target *target) {
+    if (target->verified_channels.image_size) return &target->verified_channels;
     for (unsigned i = 0; i < sizeof(channel_layouts) / sizeof(channel_layouts[0]); ++i)
         if (target->engine_size == channel_layouts[i].image_size) return &channel_layouts[i];
     return NULL;
 }
 
-static BOOL stereo_profile(const Target *target) {
-    const TTChannelLayout *layout = stereo_layout(target);
-    if (!layout) return FALSE;
+static BOOL known_channel_file(const Target *target, const TTChannelLayout *layout) {
     HANDLE file = CreateFileW(target->engine_path, GENERIC_READ,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
     if (file == INVALID_HANDLE_VALUE) return FALSE;
@@ -408,7 +415,26 @@ static BOOL stereo_profile(const Target *target) {
     if (hash) CryptDestroyHash(hash);
     if (provider) CryptReleaseContext(provider, 0);
     CloseHandle(file);
-    if (!ok) return FALSE;
+    return ok;
+}
+
+static BOOL stereo_profile(Target *target) {
+    memset(&target->verified_channels,0,sizeof(target->verified_channels));
+    const TTChannelLayout *layout = stereo_layout(target);
+    if (!layout || !known_channel_file(target,layout)) {
+        TTSDKAudio sdk;
+        IMAGE_DOS_HEADER dos;
+        IMAGE_NT_HEADERS64 nt;
+        if (!tt_sdk_audio_file(target->engine_path,&sdk) || !sdk.channels ||
+            sdk.image_size != target->engine_size ||
+            !read_rva(target,0,&dos,sizeof(dos)) || dos.e_magic != IMAGE_DOS_SIGNATURE ||
+            (DWORD)dos.e_lfanew != sdk.header ||
+            !read_rva(target,sdk.header,&nt,sizeof(nt)) || nt.Signature != IMAGE_NT_SIGNATURE ||
+            nt.FileHeader.TimeDateStamp != sdk.timestamp || nt.OptionalHeader.SizeOfImage != sdk.image_size)
+            return FALSE;
+        target->verified_channels=sdk.stereo;
+        layout=&target->verified_channels;
+    }
     static const unsigned char capture_code[] = {0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74,0x24,0x10,0x57,0x48};
     static const unsigned char state_code[] = {0x89,0x9f,0x84,0x07,0x00,0x00};
     static const unsigned char encoder_code[] = {0x89,0xb3,0x44,0x01,0x00,0x00};
@@ -487,10 +513,14 @@ static BOOL wait_channel_snapshot(const Target *target, const TTChannelSnapshot 
 }
 
 TTResult tt_apply_channels_for(TTEdition edition, int channels) {
+    return tt_apply_instance_channels(edition, NULL, channels);
+}
+
+TTResult tt_apply_instance_channels(TTEdition edition, const TTInstance *selected, int channels) {
     if (channels != 1 && channels != 2) return result_of(TT_OUT_OF_RANGE, 0);
     if (edition < TT_EDITION_GAME || edition >= TT_EDITION_COUNT) return result_of(TT_ENGINE_UNSUPPORTED, 0);
     Target target;
-    TTResult result = find_target(edition, &target);
+    TTResult result = selected ? find_selected(edition, selected, &target) : find_target(edition, &target);
     if (result.code != TT_OK) return result;
     RemoteCall remote = {0};
     AudioConfig original, requested;

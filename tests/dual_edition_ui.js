@@ -57,11 +57,15 @@ function requireDriver(...args) {
         await waitFor(() => driver('status').status === 0, '工具窗口未启动');
         requireDriver('edition', 'game');
         await waitFor(() => /TTVoice\.exe/.test(driver('location').stdout), '未识别开黑版安装位置');
+        await waitFor(() => Number(driver('rows').stdout) === 1, '未发现开黑版音频窗口');
+        requireDriver('select_all');
         requireDriver('apply', '128');
         await waitFor(() => /SET 128 1 3/.test(events(fixtures.game)), '开黑版没有被单独设置');
         assert.doesNotMatch(events(fixtures.entertainment), /SET /, '设置开黑版时不能修改娱乐版');
         requireDriver('edition', 'entertainment');
         await waitFor(() => /TT语音娱乐版\.exe/.test(driver('location').stdout), '未识别娱乐版安装位置');
+        await waitFor(() => Number(driver('rows').stdout) === 1, '娱乐版辅助进程应排除');
+        requireDriver('select_all');
         requireDriver('apply', '160');
         await waitFor(() => /SET 160 1 3/.test(events(fixtures.entertainment)), '娱乐版没有被单独设置');
         assert.doesNotMatch(events(fixtures.game), /SET 160 /, '娱乐版的数值不能写入开黑版');
@@ -83,11 +87,15 @@ function requireDriver(...args) {
         processes.push(launch(duplicate));
         await waitFor(() => fs.existsSync(duplicate.ready), '第二个娱乐版未启动');
         requireDriver('edition', 'entertainment');
+        await waitFor(() => Number(driver('rows').stdout) === 2, '未同时识别两个娱乐版');
         requireDriver('apply', '100');
-        await waitFor(() => /多个音频实例/.test(driver('status').stdout), '多个同版音频实例时没有阻止写入');
+        await waitFor(() => /SET 100 /.test(events(fixtures.entertainment)), '没有保留原来的勾选');
         assert.doesNotMatch(events(duplicate), /SET /, '同版多实例不应任意选中写入');
-        assert.strictEqual(events(fixtures.entertainment), before[1], '同版多实例不应修改原实例');
-        console.log('PASS: 两版位置识别、分别设置和保持、辅助进程识别、同版多实例安全提示');
+        requireDriver('select_all');
+        requireDriver('apply', '140');
+        await waitFor(() => [duplicate, fixtures.entertainment].every(f => /SET 140 /.test(events(f))), '同版多选未生效');
+        assert.strictEqual(events(fixtures.game), before[0], '跨版误写');
+        console.log('PASS: 两版位置识别、分别设置和保持、辅助进程识别、同版多选与新增实例隔离');
     } finally {
         for (const process of processes) process.kill('SIGTERM');
         await sleep(600);

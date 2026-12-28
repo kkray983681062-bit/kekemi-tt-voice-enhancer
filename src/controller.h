@@ -39,11 +39,14 @@ typedef struct {
     int encoder_channels;
 } TTResult;
 
+TTResult tt_read_instance(TTEdition edition, const TTInstance *selected);
+TTResult tt_apply_instance_bitrate(TTEdition edition, const TTInstance *selected, int bitrate);
+TTResult tt_apply_instance_channels(TTEdition edition, const TTInstance *selected, int channels);
 TTResult tt_read_config(void);
 TTResult tt_apply_bitrate(int bitrate);
 TTResult tt_read_config_for(TTEdition edition);
 TTResult tt_apply_bitrate_for(TTEdition edition, int bitrate);
-/* Verified game 52035 / entertainment 52036 SDKs. Preserves bitrate/codec. */
+/* Requires a verified capture and encoder layout. Preserves bitrate and codec. */
 TTResult tt_apply_channels_for(TTEdition edition, int channels);
 const char *tt_code_name(TTCode code);
 

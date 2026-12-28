@@ -17,6 +17,7 @@ typedef struct {
 } TTMetric;
 
 /* Reads the SDK's live audio-quality field; never writes to the TT process. */
+TTMetric tt_read_instance_metric(TTEdition edition, const TTInstance *selected);
 TTMetric tt_read_telemetry(void);
 TTMetric tt_read_telemetry_for(TTEdition edition);
 

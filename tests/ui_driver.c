@@ -15,6 +15,8 @@
 #define IDC_START_TT 1011
 #define IDC_GAME 1012
 #define IDC_ENTERTAINMENT 1013
+#define IDC_INSTANCES 1016
+#define IDC_SELECT_ALL 1017
 
 static void print_text(HWND control) {
     wchar_t text[512];
@@ -33,6 +35,11 @@ int main(int argc, char **argv) {
         HWND target = id ? GetDlgItem(window, id) : NULL;
         if (!target) return 4;
         SendMessageW(window, WM_COMMAND, MAKEWPARAM(id, BN_CLICKED), (LPARAM)target);
+    } else if (argc == 2 && strcmp(argv[1], "rows") == 0) {
+        printf("%ld\n", (long)SendMessageW(GetDlgItem(window, IDC_INSTANCES), LB_GETCOUNT, 0, 0));
+    } else if (argc == 2 && strcmp(argv[1], "select_all") == 0) {
+        SendMessageW(window, WM_COMMAND, MAKEWPARAM(IDC_SELECT_ALL, BN_CLICKED),
+                     (LPARAM)GetDlgItem(window, IDC_SELECT_ALL));
     } else if (argc == 2 && strcmp(argv[1], "status") == 0) {
         print_text(GetDlgItem(window, IDC_CURRENT));
         print_text(GetDlgItem(window, IDC_STATUS));
