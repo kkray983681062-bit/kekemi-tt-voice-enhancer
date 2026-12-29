@@ -1,6 +1,16 @@
-# 开发与验证
+# TT 语音增强维护入口
 
-[返回首页](../README.md) · [使用指南](guide.md) · [更新日志](../CHANGELOG.md)
+[首页](../README.md) · [正式包与源码](../CHANGELOG.md#正式包与源码) · [代码目录](#代码目录) · [构建](#从源码构建) · [离线自测](#离线测试) · [交接](#维护交接)
+
+本机目录 `tt-bitrate-controller` 对应 `kkray983681062-bit/kekemi-tt-voice-enhancer`。接手时在仓库根目录用 `git remote get-url origin` 核对归属，用 `git status -sb` 和 `git rev-parse HEAD` 确认分支、改动和提交。离线的 `origin/main` 只反映上次同步的位置。
+
+| 要核对什么 | 从哪里查 |
+| --- | --- |
+| v1.0.4 正式包 | [更新日志](../CHANGELOG.md#正式包与源码)列出标签、文件名和 SHA-256。本机留档为 `build/release-v1.0.4/release-notes.md`。 |
+| 当前源码与试编译 | 按 `main` 的目录构建时，`build/manual/` 会生成与正式包同名的 EXE。`dist/` 中另有旧的本机测试版。 |
+| 版本与兼容性 | [app.rc](../resources/app.rc) 只声明图标。增强器版本按发布记录核对，TT 和 ZEGO 版本只标识[兼容性样本](#兼容性记录)。 |
+
+`build/` 和 `dist/` 由 Git 忽略。新检出可直接查[正式包与源码](../CHANGELOG.md#正式包与源码)，不需要找回本机留档。
 
 ## 代码目录
 
@@ -40,7 +50,7 @@ if ($LASTEXITCODE -ne 0) { throw '程序编译失败' }
 
 ## 离线测试
 
-以下命令只使用模拟采样数据，无需启动 TT 或连接麦克风。
+只改文档时，运行 `git diff --check HEAD -- README.md CHANGELOG.md docs`，再按[代码目录](#代码目录)核对相对链接和构建输入。下面两项自测需要编译，只使用模拟采样数据，无需启动 TT 或连接麦克风。两项编译和运行都返回 0 才算通过。
 
 ```powershell
 New-Item -ItemType Directory -Path build/manual -Force | Out-Null
@@ -77,4 +87,8 @@ foreach ($name in @('telemetry_core_test', 'legacy_telemetry_core_test')) {
 | 娱乐版 2.30.5 | `3.25.0.52036` | 实机验证了 48 → 192 kbps、单／双声道切换和恢复。 |
 | 早期引擎文件 | `3.25.0.51957`（64 位）、`3.21.0.45645`（32 位、64 位） | 隔离验证三份引擎的接口与采样结构。32 位引擎另验证了 48 → 96 → 48 kbps。 |
 
-v1.0.4 的多开、独立保持和单独停止使用模拟客户端验证。旧版的 [本机声道实测](stereo-test.md) 只覆盖记录中的客户端。新版实机多开和接收端听感仍待验证。
+## 维护交接
+
+- **改动与自测**　维护人记录基线提交、改动目录、两项采样测试的结果或未运行原因。涉及选号时另记[多窗口用例](../tests/ui/multi_window_test.c)的结果，分别核对预览、勾选和独立保持。
+- **待验证**　v1.0.4 的多开、独立保持和单独停止只用模拟客户端验证。新版实机多开、切换声道及接收端听感仍待验证。[旧版声道实测](stereo-test.md)只覆盖所列客户端。
+- **发布记录**　发布人按实际上传的附件，在[更新日志](../CHANGELOG.md)写明正式版或试用版、标签、源码提交、文件名和校验值。兼容性结果补在上表，按[使用指南](guide.md)区分本机读数与对方反馈。

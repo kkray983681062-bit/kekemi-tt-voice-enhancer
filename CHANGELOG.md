@@ -8,6 +8,16 @@
 
 2026-12-29 · [与 v1.0.3 对比](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/compare/v1.0.3...v1.0.4)
 
+### 正式包与源码
+
+开黑版与娱乐版共用同一个 [v1.0.4 正式包](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases/download/v1.0.4/Kekemi-TT-Voice-Enhancer-Windows-x64.exe)。标签对应[发布源码 `f64a65a`](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/tree/f64a65a57c68a0c80ee3d68d2a9cd7b7fe2964d6)。发布说明记录的 SHA-256 如下。
+
+```text
+a7407d746fe58d46fcc808f0246a5268a6e253230e6e4497723297cf37d26354  Kekemi-TT-Voice-Enhancer-Windows-x64.exe
+```
+
+发布后在 [`6b6758f`](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/commit/6b6758ffab06c483d7de57d67e77cdf6007a2d4f) 整理了目录。[构建说明](docs/development.md#从源码构建)采用整理后的路径。回查标签时，主界面在 `src/ui.c`，多窗口测试在 `tests/multi_window_test.c`。
+
 ### 多开和独立保持
 
 - 右侧新增窗口列表。勾选一个或多个窗口后，可以批量读取配置、应用码率或切换声道。点击行内文字只切换左侧预览。

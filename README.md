@@ -45,4 +45,4 @@
 
 码率、声道和实时曲线分别检查兼容性。TT 更新后，兼容的引擎可以自动识别。如果某项功能提示不支持，请附上 TT 版本和提示原文[反馈问题](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/issues)。
 
-[兼容性记录与源码构建](docs/development.md) · [声道与采样率实测](docs/stereo-test.md) · [全部版本](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases)
+[维护入口 · 源码、构建与自测](docs/development.md) · [正式包与源码](CHANGELOG.md#正式包与源码) · [历史声道实测](docs/stereo-test.md) · [全部版本](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases)
