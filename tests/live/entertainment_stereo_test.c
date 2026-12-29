@@ -1,6 +1,6 @@
 /* Explicitly authorized live test. Restores both the encoder config and capture mode. */
-#include "../src/controller.c"
-#include "../src/telemetry.c"
+#include "../../src/audio/controller.c"
+#include "../../src/audio/telemetry.c"
 #include <stdio.h>
 
 typedef struct {

@@ -1,6 +1,6 @@
 #include <windows.h>
 #include <stdio.h>
-#include "../src/locator.h"
+#include "../../src/client/locator.h"
 
 int wmain(int argc, wchar_t **argv) {
     if (argc != 2) return 2;

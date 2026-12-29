@@ -1,6 +1,6 @@
 #ifndef TT_TELEMETRY_H
 #define TT_TELEMETRY_H
-#include "target.h"
+#include "../client/target.h"
 
 typedef enum {
     TT_METRIC_ACTIVE,

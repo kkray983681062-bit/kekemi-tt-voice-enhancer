@@ -2,9 +2,9 @@
 #ifndef TT_FAKE_TARGET
 #error This test requires the isolated TT fixtures
 #endif
-#include "../src/ui.c"
+#include "../../src/ui/ui.c"
 #include <assert.h>
-#include "../src/window_link.h"
+#include "../../src/client/window_link.h"
 
 /* Avoid any client discovery or writes outside the fixtures. */
 TTLocation tt_location_find_for(TTEdition ed) { (void)ed; return (TTLocation){0}; }

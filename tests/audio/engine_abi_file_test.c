@@ -1,4 +1,4 @@
-#include "../src/controller.c"
+#include "../../src/audio/controller.c"
 #include <stdio.h>
 #include <wchar.h>
 

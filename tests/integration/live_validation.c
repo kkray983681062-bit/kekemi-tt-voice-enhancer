@@ -1,6 +1,6 @@
 /* A consent-gated, single-process integration probe. It keeps the same target handle
    for the entire read/change/restore cycle so a restart cannot redirect restoration. */
-#include "../src/controller.c"
+#include "../../src/audio/controller.c"
 #include <stdio.h>
 
 static TTCode put_config(Target *target, RemoteCall *remote, const AudioConfig *config, DWORD *error) {

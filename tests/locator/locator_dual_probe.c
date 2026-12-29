@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <wchar.h>
-#include "../src/locator.h"
+#include "../../src/client/locator.h"
 
 int wmain(int argc, wchar_t **argv) {
     TTEdition edition = argc > 1 && wcscmp(argv[1], L"entertainment") == 0 ?

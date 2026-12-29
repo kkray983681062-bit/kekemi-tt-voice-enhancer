@@ -1,6 +1,6 @@
 /* Compile this translation unit alone. Exercises the generic path even if
    the installed file also has a historical fingerprint. The SDK stays inert. */
-#include "../src/sdk_audio.c"
+#include "../../src/audio/sdk_audio.c"
 #include <stdio.h>
 #include <stdlib.h>
 #define REQUIRE(x) do { if (!(x)) { fprintf(stderr,"fail %d: %s\n",__LINE__,#x); return 1; } } while (0)

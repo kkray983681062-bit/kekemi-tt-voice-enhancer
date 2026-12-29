@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "../src/telemetry.h"
+#include "../../src/audio/telemetry.h"
 
 int main(int argc, char **argv) {
     (void)argv;

@@ -9,11 +9,11 @@
 #include <string.h>
 #include <wchar.h>
 #include <math.h>
-#include "controller.h"
-#include "telemetry.h"
-#include "locator.h"
+#include "../audio/controller.h"
+#include "../audio/telemetry.h"
+#include "../client/locator.h"
 #include "selection.h"
-#include "../resources/resource.h"
+#include "../../resources/resource.h"
 
 #define IDC_READ 1001
 #define IDC_RATE 1002

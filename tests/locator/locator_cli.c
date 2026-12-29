@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <wchar.h>
-#include "../src/locator.h"
+#include "../../src/client/locator.h"
 
 static void print_path(const wchar_t *prefix, const wchar_t *path) {
     wchar_t line[TT_PATH_CAP + 80];

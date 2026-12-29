@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "../src/telemetry.c"
+#include "../../src/audio/telemetry.c"
 
 int wmain(int argc, wchar_t **argv) {
     if (argc != 2) return 2;

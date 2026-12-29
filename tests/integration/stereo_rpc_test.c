@@ -1,6 +1,6 @@
 /* Exercise the exact experimental RPC shim inside this disposable process. */
 #define main stereo_probe_entry
-#include "stereo_live_probe.c"
+#include "../live/stereo_live_probe.c"
 #undef main
 #include <assert.h>
 

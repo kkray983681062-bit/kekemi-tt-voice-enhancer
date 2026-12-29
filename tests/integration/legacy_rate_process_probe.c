@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "../src/telemetry_core.h"
+#include "../../src/audio/telemetry_core.h"
 
 static int read_process(void *context, uintptr_t address, void *out, size_t length) {
     SIZE_T got = 0;

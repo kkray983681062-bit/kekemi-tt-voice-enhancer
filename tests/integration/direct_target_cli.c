@@ -1,6 +1,6 @@
 /* Wine cannot enumerate a 32-bit process from a 64-bit process. This fixture
    supplies the mock process's own module address and exercises the real remote calls. */
-#include "../src/controller.c"
+#include "../../src/audio/controller.c"
 #include <stdio.h>
 
 int main(int argc, char **argv) {

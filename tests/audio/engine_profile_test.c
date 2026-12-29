@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "../src/telemetry.c"
+#include "../../src/audio/telemetry.c"
 
 int main(int argc, char **argv) {
     if (argc != 4) {

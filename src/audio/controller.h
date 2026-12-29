@@ -2,7 +2,7 @@
 #define TT_BITRATE_CONTROLLER_H
 
 #include <windows.h>
-#include "target.h"
+#include "../client/target.h"
 
 enum { TT_MIN_KBPS = 6, TT_MAX_KBPS = 192 };
 

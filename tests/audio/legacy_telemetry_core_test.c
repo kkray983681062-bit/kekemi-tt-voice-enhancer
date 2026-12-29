@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include "../src/telemetry_core.h"
+#include "../../src/audio/telemetry_core.h"
 
 typedef struct { uintptr_t address; unsigned char bytes[8]; size_t length; } Cell;
 static Cell cells[32];

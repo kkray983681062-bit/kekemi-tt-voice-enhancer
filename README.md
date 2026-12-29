@@ -1,24 +1,48 @@
-# 克克咪 · TT 语音增强
+<p align="center">
+  <img src="docs/images/app-icon.png" width="84" height="84" alt="">
+</p>
 
-分别调节 TT 开黑版和娱乐版的上行码率及单／双声道，支持 6–192 kbps、码率自动保持和最近 30 秒的实时曲线。
+<h1 align="center">克克咪 · TT 语音增强</h1>
 
-**[下载 Windows 版](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases/latest)**
+<p align="center">
+  为 TT 语音开黑版和娱乐版调节上行码率、切换声道，支持多窗口独立控制。
+</p>
 
-<img src="docs/images/app-preview.png" width="520" alt="TT 语音增强界面示意">
+<p align="center">
+  <a href="https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases/latest/download/Kekemi-TT-Voice-Enhancer-Windows-x64.exe"><strong>下载 Windows x64 版</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases/latest">发布页</a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">更新日志</a>
+  &nbsp;·&nbsp; <a href="docs/guide.md">使用指南</a>
+  &nbsp;·&nbsp; <a href="https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/issues">问题反馈</a>
+</p>
 
-上图为早期界面示意。当前源码还支持多选 TT 窗口和手动切换声道。
+> **[v1.0.4](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases/tag/v1.0.4) 新增多开选号。** 可以只调一个窗口，也可以勾选多个窗口一起应用。每个窗口独立保持码率，开黑版和娱乐版也能分别设置。
 
-## 使用
+<p align="center">
+  <img src="docs/images/app-preview.png" width="820" alt="左侧显示当前窗口的实时码率、配置和声道，右侧勾选了两个独立保持码率的 TT 窗口">
+  <br>
+  <sub>v1.0.4 界面预览 · 窗口信息和曲线使用模拟数据</sub>
+</p>
 
-1. 打开 TT，进入房间并上麦，在工具中选择对应版本。
-2. 在右侧勾选一个或多个窗口。分不清时先点“点窗口选号”，再切到对应的 TT 窗口。点击“读取当前配置”，输入目标值后点击“应用码率”。
-3. 需要保留伴奏、混响的左右效果时，点击“设为双声道”；普通单麦克风人声也可保持单声道。切换声道会保留当前码率。
-4. 应用码率时勾选自动保持，各窗口会独立保持。取消勾选不会停止已有保持，需要时勾选目标窗口并点击“停止所选保持”。共用同一音频进程的账号不能拆开设置。
+## 快速上手
 
-工具会记住两版安装位置，找不到时可手动选择，也可启动 TT。关闭工具只停止保持，**不会自动恢复原码率或声道**；请先记下原值。
+1. **打开 TT 并上麦。** 运行下载的 EXE，选择「开黑版」或「娱乐版」。工具无需安装。
+2. **勾选要调整的窗口。** 分不清主号和小号时，点「点窗口选号」，在 15 秒内切到目标 TT 窗口。点列表文字只切换预览。
+3. **先读取，再应用。** 点「读取当前配置」记下原值，输入 **6–192 kbps** 的整数，点「应用码率」。各窗口的执行结果会显示在右侧。
 
-此前版本曾实测 192 kbps＋双声道，实际编码器使用 48 kHz。开黑版 3.25.0.53043 和娱乐版 3.25.0.52208 均已通过通用识别。娱乐版已在本机读到推流码率和采集、编码声道。多开使用模拟客户端测试，新版切换声道和对端听感仍需实测。
+## 常用操作
 
-需要 64 位 Windows。两版按功能校验兼容性，兼容的小更新会自动识别。音频接口或数据结构有变时，受影响的功能可能仍需适配。
+| 想做什么 | 怎么操作 |
+| --- | --- |
+| 给两个号设置不同码率 | 每次只勾选一个号，分别应用。第一个号已开启的保持会继续运行。 |
+| 只停止其中一个号的保持 | 只勾选这个号，点「停止所选保持」。清空勾选不会停止保持。 |
+| 查看实际发送码率 | 点窗口名称，左侧显示该窗口最近 30 秒的曲线和峰谷值。 |
+| 切换人声或伴奏的声道 | 点「设为单声道」或「设为双声道」，保留当前码率。左右声道的差异取决于输入音源。 |
 
-[兼容版本、详细用法与编译](docs/guide.md) · [声道与采样率测试记录](docs/stereo-test.md) · [问题反馈](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/issues)
+**关闭工具不会恢复原码率和声道。** 需要恢复时，按[使用指南](docs/guide.md)手动设回原值。多个账号共用同一个音频进程时，只能一起调整。
+
+## 兼容与开发
+
+码率、声道和实时曲线分别检查兼容性。TT 更新后，兼容的引擎可以自动识别。如果某项功能提示不支持，请附上 TT 版本和提示原文[反馈问题](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/issues)。
+
+[兼容性记录与源码构建](docs/development.md) · [声道与采样率实测](docs/stereo-test.md) · [全部版本](https://github.com/kkray983681062-bit/kekemi-tt-voice-enhancer/releases)

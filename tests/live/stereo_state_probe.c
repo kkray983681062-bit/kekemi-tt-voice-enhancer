@@ -1,5 +1,5 @@
 /* Read-only checks of both live, fingerprinted audio engines. No SDK setters. */
-#include "../src/controller.c"
+#include "../../src/audio/controller.c"
 #include <stdio.h>
 
 int main(int argc, char **argv) {

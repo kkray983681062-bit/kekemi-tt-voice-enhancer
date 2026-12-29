@@ -1,4 +1,4 @@
-#include "../src/controller.h"
+#include "../../src/audio/controller.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 #ifndef TT_SELECTION_H
 #define TT_SELECTION_H
-#include "controller.h"
+#include "../audio/controller.h"
 #include <string.h>
 
 /* Session-only state. No account IDs, saved credentials or cross-launch aliases. */

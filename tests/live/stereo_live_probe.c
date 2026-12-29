@@ -1,7 +1,7 @@
 /* Short, explicitly requested read/change/restore experiment for game SDK 52035.
    Reads scalar settings only. Never records PCM, packets, or conversation data. */
-#include "../src/controller.c"
-#include "../src/telemetry.c"
+#include "../../src/audio/controller.c"
+#include "../../src/audio/telemetry.c"
 #include <stdio.h>
 
 typedef struct {
